@@ -1,11 +1,11 @@
 {
-  "name": "rw-ai-workflow",
-  "version": "0.6.0",
+  "name": "rw-orca-workflow",
+  "version": "0.7.0",
   "description": "Claude plans and verifies, Antigravity or Codex implements in per-issue worktrees, Antigravity reviews; every agent runs through Orca. Nothing is added to the project's git repo.",
   "author": {
     "name": "RichardstGG"
   },
-  "repository": "https://github.com/RichardstGG/rw-ai-workflow",
+  "repository": "https://github.com/RichardstGG/rw-orca-workflow",
   "keywords": [
     "codex",
     "antigravity",

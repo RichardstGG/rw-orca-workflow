@@ -57,6 +57,17 @@ rw_work_prompt() {
   printf '\n## Task\nYour task is in .tmp/rw/task.md. Read the whole file first, then do it.\n'
 }
 
+# rw_own N: fails when issue N's task state names terminals of rw-herdr-workflow (hc), which shares the state files.
+# Orca cannot see or stop those, so going on could start a second agent or remove the worktree under a running one.
+rw_own() {
+  local bad
+  bad=$( unset TERM_ISSUE TERM_WORK TERM_VERIFY TERM_REVIEW; if [ -f "$RW_STATE/issue-$1.env" ]; then . "$RW_STATE/issue-$1.env"; fi
+    for k in TERM_ISSUE TERM_WORK TERM_VERIFY TERM_REVIEW; do if [ -n "${!k:-}" ] && [[ ${!k} != term_* ]]; then printf '%s= ' "$k"; fi; done )
+  [ -z "$bad" ] && return
+  echo "issue $1 was started by rw-herdr-workflow (hc), whose agents this plugin cannot see: nothing done. Finish or clean it up with that plugin. Only if hc ls --all --label rw_repo=${RW_SLUG/\//__} --label rw_issue=$1 lists nothing: $(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/task-state.sh $1 $bad" >&2
+  return 1
+}
+
 # rw_orca ARGS...: the Orca CLI, pinned to this machine (the worktrees and logs are here)
 rw_orca() { "${ORCA_CLI_COMMAND:-orca}" "$@" --environment local; }
 
