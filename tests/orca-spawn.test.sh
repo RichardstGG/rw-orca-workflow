@@ -114,6 +114,15 @@ done
 ORCA_TERMINAL_RC=1 sp 101 work rw-codex "$T/task.md"
 check "Orca opens no terminal: exit 1" "$code" 1
 
+# an issue that rw-herdr-workflow started: its hc agents are invisible here
+"$S/task-state.sh" 103 WORKTREE="$wt" TERM_ISSUE=roadscope-103 TERM_WORK=roadscope-103-work >/dev/null; f=${state/101/103}; before=$(cat "$f")
+for a in "issue sonnet" "work rw-codex" "verify verify.sh" "review rw-agy-review"; do
+  sp 103 $a "$T/task.md"; check "hc issue, $a: exit 1" "$code" 1; check "hc issue, $a: Orca not called" "$log" ""
+done
+check "hc issue: state unchanged" "$(cat "$f")" "$before"
+check_has "hc issue: says how to clear it" "$err" "task-state.sh 103 TERM_ISSUE= TERM_WORK= "
+"$S/task-state.sh" 103 TERM_ISSUE= TERM_WORK= >/dev/null; sp 103 work rw-codex "$T/task.md"; check "hc issue, names cleared: starts" "$code" 0
+
 sp '#101' issue sonnet "$T/task.md"; check "non-numeric issue: usage error" "$code" 64
 # only the workflow's own programs: an allowed orca-spawn.sh must not run arbitrary commands
 for bad in "work|gh pr merge 5" "work|rw-codex; rm -rf x" "work|rw-agy-review" "work|sonnet" "verify|bash -c x" "verify|/other/verify.sh" "issue|bash" "issue|fable" "issue|rw-claude" "review|codex" "boss|claude"; do

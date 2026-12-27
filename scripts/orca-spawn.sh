@@ -15,6 +15,7 @@
 # Task state gets DISPATCH=<id> (issue) or TERM_<ROLE>=<handle> (and WORKER for work).
 # Codex and agy programs go through preflight.sh first, so a known startup problem is reported before a terminal exists.
 # Refuses to start a second agent for a role unless Orca confirms the earlier one is gone; no clear answer counts as running.
+# Also refuses an issue that rw-herdr-workflow started (rw_own in lib.sh).
 # exit: 0 started | 1 preflight or Orca failed, or that role is or may be still running (state untouched) | 64 usage
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -36,6 +37,7 @@ case "$role:$prog" in
   *) usage "not a program for $role: $prog" ;;
 esac
 case "$role" in issue | work) [ -s "$task" ] || usage "$role needs a TASK_FILE" ;; esac
+rw_own "$n" || exit 1
 get() { ( unset "$1"; if [ -f "$RW_STATE/issue-$n.env" ]; then . "$RW_STATE/issue-$n.env"; fi; echo "${!1:-}" ); }
 # field KEY...: the first of these keys that is set in the Orca JSON on stdin, wherever it is nested under result
 field() { python3 -c '

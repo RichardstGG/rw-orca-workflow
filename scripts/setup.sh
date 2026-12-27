@@ -5,7 +5,7 @@
 #   and the project in Orca, with worktrees made outside Orca shown (rerun after a plugin update, for new permission rules).
 # --allow-auto-merge (only with the user's OK): also allows this version's auto-merge.sh by its full path. Claude Code's auto
 #   mode drops allow rules that start with a wildcard, so without it the classifier judges, and sometimes blocks, each merge.
-#   A later run without the flag moves that rule to the current path; `gh pr merge` itself stays denied.
+#   A later run without the flag moves that rule, also one left by rw-ai-workflow or rw-herdr-workflow, to the current path; `gh pr merge` itself stays denied.
 # exit: 0 ok | 1 Orca not running, or it did not take the project | 64 usage
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); T=$here/../templates
@@ -33,7 +33,7 @@ old = json.load(open(p)) if os.path.exists(p) else {}
 perm = old.setdefault("permissions", {})
 for k in ("allow", "deny"):
     perm[k] = list(dict.fromkeys(perm.get(k, []) + new["permissions"][k]))
-old_rule = re.compile(r"Bash\(/[^*]*/rw-ai-workflow/[^*]*/scripts/auto-merge\.sh \*\)")
+old_rule = re.compile(r"Bash\(/[^*]*/rw-(?:ai|orca|herdr)-workflow/[^*]*/scripts/auto-merge\.sh \*\)")
 kept = [r for r in perm["allow"] if not old_rule.fullmatch(r)]
 if flag or len(kept) < len(perm["allow"]):
     perm["allow"] = [r for r in kept if r != f"Bash({merge} *)"] + [f"Bash({merge} *)"]
@@ -44,9 +44,9 @@ python3 -m json.tool .claude/settings.local.json >/dev/null
 # Codex resolves trust for a git worktree from its main repository, so trusting the main checkout covers $RW_WORKTREES.
 cfg=~/.codex/config.toml
 if [ -f "$cfg" ] && ! grep -qF "[projects.\"$RW_MAIN\"]" "$cfg"; then
-  cp "$cfg" "$cfg.bak.rw-ai-workflow"
+  cp "$cfg" "$cfg.bak.rw-orca-workflow"
   printf '\n[projects."%s"]\ntrust_level = "trusted"\n' "$RW_MAIN" >> "$cfg"
-  echo "codex trust added (backup: $cfg.bak.rw-ai-workflow)"
+  echo "codex trust added (backup: $cfg.bak.rw-orca-workflow)"
 fi
 # Orca opens agents only in workspaces it knows: register the project and show the worktrees under $RW_WORKTREES
 if ! rw_orca repo show --repo "path:$RW_MAIN" --json >/dev/null 2>&1; then
